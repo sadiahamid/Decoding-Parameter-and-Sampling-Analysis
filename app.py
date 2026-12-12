@@ -1,4 +1,6 @@
+# Streamlit screen. Run with: streamlit run app.py
 import os
+
 import pandas as pd
 import plotly.express as px
 import requests
@@ -46,14 +48,17 @@ with tab_try:
     if st.button("Run", disabled=not online):
         try:
             for model in models:
-                outputs = [generate(MODELS[model], prompt, temperature, top_k, top_p,
-                                    MAX_TOKENS["determinism"]) for _ in range(runs)]
                 st.subheader(model)
-                if runs > 1:
-                    st.metric("Similarity between runs", f"{similarity(outputs) * 100:.1f}%")
-                for number, output in enumerate(outputs, 1):
+                outputs = []
+                for number in range(1, runs + 1):
+                    with st.spinner(f"{model}: run {number} of {runs}, please wait..."):
+                        output = generate(MODELS[model], prompt, temperature, top_k, top_p,
+                                          MAX_TOKENS["determinism"])
+                    outputs.append(output)
                     st.markdown(f"**Run {number}**")
                     st.write(output)
+                if runs > 1:
+                    st.metric("Similarity between runs", f"{similarity(outputs) * 100:.1f}%")
         except requests.RequestException as error:
             st.error(f"Ollama error: {error}")
 
@@ -71,8 +76,9 @@ with tab_sweep:
     if st.button("Run sweep", disabled=not (online and models)):
         base = {"temperature": temperature, "top_k": top_k, "top_p": top_p}
         try:
-            with st.spinner("Running, please wait..."):
-                data = run_experiment(experiment, items, models, runs, base)
+            bar = st.progress(0.0, text="Starting...")
+            data = run_experiment(experiment, items, models, runs, base, bar)
+            bar.progress(1.0, text="Finished")
             st.success(f"{len(data)} answers saved")
         except requests.RequestException as error:
             st.error(f"Ollama error: {error}")

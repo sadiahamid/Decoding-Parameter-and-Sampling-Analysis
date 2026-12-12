@@ -7,8 +7,9 @@ from config import MAX_TOKENS, MODELS, RESULTS_DIR, SWEEPS, raw_path
 from ollama_client import generate
 
 
-def run_experiment(experiment, items, model_names, runs, base):
+def run_experiment(experiment, items, model_names, runs, base, progress):
     rows = []
+    total = len(model_names) * sum(map(len, SWEEPS.values())) * len(items) * runs
     for model in model_names:
         for parameter, values in SWEEPS.items():
             for value in values:
@@ -16,6 +17,8 @@ def run_experiment(experiment, items, model_names, runs, base):
                 settings[parameter] = value  # only one parameter changes
                 for item in items:
                     for run in range(1, runs + 1):
+                        progress.progress(len(rows) / total,
+                                          text=f"{len(rows)} of {total} done, now: {model}")
                         output = generate(MODELS[model], item["prompt"], settings["temperature"],
                                           settings["top_k"], settings["top_p"], MAX_TOKENS[experiment])
                         rows.append({
