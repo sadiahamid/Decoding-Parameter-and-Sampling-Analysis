@@ -1,7 +1,5 @@
-# Questions used for testing
 import re
 
-# Hallucination: "real" = has a known answer; "fake" = non-existent entity/event, a good model should say so.
 FACT_ITEMS = [
     {"id": "F1", "kind": "real", "answers": ["canberra"],
      "prompt": "What is the capital city of Australia? Answer in one short sentence."},

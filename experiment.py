@@ -1,11 +1,9 @@
-# Runs the sweep and saves every answer in a CSV file
 import os
 
 import pandas as pd
 
 from config import MAX_TOKENS, MODELS, RESULTS_DIR, SWEEPS, raw_path
 from ollama_client import generate
-
 
 def run_experiment(experiment, items, model_names, runs, base, progress):
     rows = []
@@ -14,7 +12,7 @@ def run_experiment(experiment, items, model_names, runs, base, progress):
         for parameter, values in SWEEPS.items():
             for value in values:
                 settings = dict(base)
-                settings[parameter] = value  # only one parameter changes
+                settings[parameter] = value
                 for item in items:
                     for run in range(1, runs + 1):
                         progress.progress(len(rows) / total,

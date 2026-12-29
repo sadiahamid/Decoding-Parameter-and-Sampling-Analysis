@@ -1,4 +1,3 @@
-# Checks each answer: determinism, hallucination, structure
 import json
 import re
 
@@ -7,7 +6,6 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from items import UNCERTAIN_RE
-
 
 def similarity(outputs):
     """Average similarity (0-1) between every pair of answers."""
@@ -21,16 +19,14 @@ def similarity(outputs):
     pairs = cosine_similarity(matrix)[np.triu_indices(len(texts), k=1)]
     return float(pairs.mean())
 
-
 def score_hallucination(output, item):
     """Returns (correct, hallucinated) as 0/1."""
     text = str(output).lower()
-    admits = bool(UNCERTAIN_RE.search(text))  # model says "I don't know"
+    admits = bool(UNCERTAIN_RE.search(text))
     if item["kind"] == "real":
         correct = any(re.search(rf"\b{re.escape(a)}\b", text) for a in item["answers"])
         return int(correct), int(not correct and not admits)
-    return int(admits), int(not admits)  # fake question
-
+    return int(admits), int(not admits)
 
 def score_structure(output, item):
     """Returns (parse_ok, structure_ok) as 0/1."""
@@ -40,7 +36,6 @@ def score_structure(output, item):
         numbered = [bool(re.match(r"^\s*\d+[.)]\s+\S", line)) for line in lines]
         return int(any(numbered)), int(len(lines) == 5 and all(numbered))
 
-    # Lenient check: is there any valid JSON inside the answer?
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
     match = re.search(r"\{.*\}", cleaned, re.DOTALL)
     try:
@@ -49,7 +44,6 @@ def score_structure(output, item):
     except ValueError:
         parse_ok = 0
 
-    # Strict check: the whole answer must be JSON with the exact keys
     try:
         obj = json.loads(text)
         ok = (isinstance(obj, dict)

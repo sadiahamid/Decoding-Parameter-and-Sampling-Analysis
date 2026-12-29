@@ -1,4 +1,3 @@
-# Streamlit screen. Run with: streamlit run app.py
 import os
 
 import pandas as pd
@@ -13,20 +12,16 @@ from items import FACT_ITEMS, STRUCTURE_ITEMS
 from metrics import similarity
 from ollama_client import generate, ollama_online
 
-# Main score of each experiment (shown in the chart)
 SCORE = {"determinism": "similarity_pct", "hallucination": "hallucination_pct",
          "structure": "structure_pct"}
 DEFAULT_PROMPT = "Explain Artificial Intelligence in simple words."
 
 st.set_page_config(page_title="LLM Sampling Lab", layout="wide")
 
-
 def load(experiment):
     path = raw_path(experiment)
     return pd.read_csv(path) if os.path.exists(path) else None
 
-
-# ---------- Sidebar ----------
 st.sidebar.title("LLM Sampling Lab")
 online = ollama_online()
 if online:
@@ -41,7 +36,6 @@ models = st.sidebar.multiselect("Models", list(MODELS), default=list(MODELS))
 tab_try, tab_sweep, tab_results, tab_answers = st.tabs(
     ["Try a prompt", "Run sweep", "Results", "Saved answers"])
 
-# ---------- One setting, any prompt ----------
 with tab_try:
     prompt = st.text_area("Prompt", DEFAULT_PROMPT)
     runs = st.number_input("Runs", 1, 10, 3)
@@ -62,7 +56,6 @@ with tab_try:
         except requests.RequestException as error:
             st.error(f"Ollama error: {error}")
 
-# ---------- Full sweep ----------
 with tab_sweep:
     st.warning("A new sweep replaces the saved CSV file of that experiment.")
     experiment = st.selectbox("Experiment", list(SCORE), key="run_experiment")
@@ -83,7 +76,6 @@ with tab_sweep:
         except requests.RequestException as error:
             st.error(f"Ollama error: {error}")
 
-# ---------- Tables and charts ----------
 with tab_results:
     experiment = st.selectbox("Experiment", list(SCORE), key="result_experiment")
     data = load(experiment)
@@ -99,7 +91,6 @@ with tab_results:
             st.plotly_chart(chart, key=f"chart_{parameter}")
         st.dataframe(table.round(2), hide_index=True)
 
-# ---------- Read the real answers ----------
 with tab_answers:
     experiment = st.selectbox("Experiment", list(SCORE), key="answer_experiment")
     data = load(experiment)

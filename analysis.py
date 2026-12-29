@@ -1,11 +1,9 @@
-# Makes the result tables from the saved answers
 import numpy as np
 import pandas as pd
 
 from config import GROUP_COLS
 from items import ITEM_META
 from metrics import score_hallucination, score_structure, similarity
-
 
 def add_scores(data, experiment):
     data = data.copy()
@@ -19,7 +17,6 @@ def add_scores(data, experiment):
     data[names[0]] = [r[0] for r in results]
     data[names[1]] = [r[1] for r in results]
     return data
-
 
 def summarize(data, experiment):
     data = add_scores(data, experiment)

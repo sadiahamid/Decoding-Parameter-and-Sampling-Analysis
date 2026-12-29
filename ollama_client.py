@@ -1,15 +1,12 @@
-# Talks to the local Ollama server
 import requests
 
 from config import OLLAMA
-
 
 def ollama_online():
     try:
         return requests.get(f"{OLLAMA}/api/tags", timeout=2).ok
     except requests.RequestException:
         return False
-
 
 def generate(model, prompt, temperature, top_k, top_p, max_tokens):
     body = {
